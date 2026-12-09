@@ -113,3 +113,12 @@
 .home .recog { display: grid; gap: 1.5rem; max-width: 60rem; }
 @media (min-width: 640px) { .home .recog { grid-template-columns: 1fr 1fr; } }
 .home .recog .photo img { height: auto; }
+
+/* Books */
+.home .books-row { display: grid; gap: 2rem 1.75rem; align-items: end; }
+@media (min-width: 720px) { .home .books-row { grid-template-columns: 1fr 2fr; } }
+.home .books-row .photo img { height: auto; }
+.home .books-row article:first-child .photo { box-shadow: var(--shadow-md); }
+.home .books-row h3 { font-size: 1.5rem; margin-top: 0.8rem; }
+.home .books-row a:hover h3 { color: var(--color-burgundy); }
+.home .books-row .meta { margin-top: 0.3rem; }
