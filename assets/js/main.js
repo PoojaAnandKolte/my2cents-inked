@@ -1,4 +1,4 @@
-/* My2cents Inked — shared site behavior: theme, mobile nav, newsletter, back-to-top */
+/* My2Cents Inked — shared site behavior: theme, mobile nav, back-to-top */
 
 (function () {
   "use strict";
@@ -92,32 +92,26 @@
   }
 
   /* ---------- Active nav link ---------- */
-  const currentPage = (location.pathname.split("/").pop() || "index.html");
-  document.querySelectorAll(".nav-primary a, .mobile-nav a, .footer-grid a").forEach((a) => {
+  // Sub-pages light up their parent section in the nav.
+  const SECTION_OF = {
+    "womens-health.html": "medicine.html",
+    "poetry.html": "creative.html",
+    "stories.html": "creative.html",
+    "essays.html": "life.html",
+    "recipes.html": "life.html",
+    "lemon-coriander-mushrooms.html": "life.html",
+    "paneer-tiramisu.html": "life.html",
+    "dogs-of-pondicherry.html": "exploration.html",
+    "journal.html": "",
+    "editors-note.html": "about.html"
+  };
+  const rawPage = (location.pathname.split("/").pop() || "index.html");
+  const currentPage = rawPage in SECTION_OF ? SECTION_OF[rawPage] : rawPage;
+  document.querySelectorAll(".nav-primary a, .mobile-nav a, .footer-links a").forEach((a) => {
     const href = a.getAttribute("href");
     if (href && href.split("#")[0] === currentPage) {
       a.setAttribute("aria-current", "page");
     }
-  });
-
-  /* ---------- Newsletter forms ---------- */
-  document.querySelectorAll("[data-newsletter-form]").forEach((form) => {
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = form.querySelector('input[type="email"]');
-      const success = form.parentElement.querySelector("[data-newsletter-success]") || form.querySelector("[data-newsletter-success]");
-      if (!input || !input.checkValidity()) {
-        if (input) input.reportValidity();
-        return;
-      }
-      form.hidden = true;
-      if (success) {
-        success.classList.add("is-visible");
-        success.textContent = `Thank you — a confirmation is on its way to ${input.value}.`;
-        success.focus?.();
-      }
-      form.reset();
-    });
   });
 
   /* ---------- Back to top ---------- */

@@ -1,4 +1,4 @@
-/* My2cents Inked — post data.
+/* My2Cents Inked — post data.
    In a production build this would come from a CMS/API;
    here it's a static array so the whole site runs with no backend.
    Only genuine, explicitly-provided pieces belong here — never seed

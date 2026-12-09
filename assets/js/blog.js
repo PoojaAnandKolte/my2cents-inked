@@ -1,4 +1,4 @@
-/* My2cents Inked — rendering: post cards, listings, filters, search, single post */
+/* My2Cents Inked — rendering: post cards, listings, filters, search, single post */
 
 function categorySlug(cat) {
   return cat.toLowerCase().replace(/'/g, "").replace(/\s+/g, "-");
@@ -17,7 +17,20 @@ function categoryHref(cat) {
   return map[cat] || "journal.html";
 }
 
-const CREATIVE_CATEGORIES = ["Essays", "Stories", "Poetry"];
+// Literature holds the poetry and creative writing; Essays now live under Life.
+const CREATIVE_CATEGORIES = ["Stories", "Poetry"];
+
+// Where each category sits in the magazine's navigation.
+const SECTION_OF_CATEGORY = {
+  Poetry: { label: "Literature", href: "creative.html" },
+  Stories: { label: "Literature", href: "creative.html" },
+  Essays: { label: "Life", href: "life.html" },
+  Recipes: { label: "Life", href: "life.html" },
+  Medicine: { label: "Medicine", href: "medicine.html" },
+  "Women's Health": { label: "Medicine", href: "medicine.html" },
+  "Books & Chapters": { label: "Books", href: "books.html" },
+  Exploration: { label: "Exploration", href: "exploration.html" },
+};
 
 function cardCoverHTML(post) {
   return post.featuredImage
@@ -83,30 +96,25 @@ function renderInto(selector, html) {
 
 /* ---------------- Home page ---------------- */
 function renderHome() {
-  const featured = getFeaturedPosts();
-  const featuredPost = featured[0] || getLatestPosts(1)[0];
-  const latest = getLatestPosts(6, featuredPost?.slug);
-
-  const latestLink = document.querySelector("[data-latest-link]");
-  if (latestLink) {
-    if (featuredPost) {
-      latestLink.href = `post.html?slug=${featuredPost.slug}`;
-      latestLink.hidden = false;
-    } else {
-      latestLink.hidden = true;
-    }
+  // Sidebar "More recent posts": the three newest pieces, leaving out the cover story.
+  const list = document.querySelector("[data-recent-posts]");
+  if (list) {
+    // Leave out anything already featured elsewhere on the page.
+    const shown = new Set(
+      Array.from(document.querySelectorAll('main a[href^="post.html?slug="]'))
+        .map((a) => new URLSearchParams(a.getAttribute("href").split("?")[1]).get("slug"))
+    );
+    const recent = POSTS.slice()
+      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .filter((p) => !shown.has(p.slug))
+      .slice(0, 3);
+    list.innerHTML = recent.length
+      ? recent.map((p) => {
+          const kind = p.category === "Poetry" ? "Poem" : p.category;
+          return `<li><a class="t" href="post.html?slug=${p.slug}">${p.title}</a><span class="meta">${kind} · ${formatDate(p.date)}</span></li>`;
+        }).join("")
+      : `<li><span class="meta">New writing will appear here.</span></li>`;
   }
-
-  renderInto(
-    "[data-featured-article]",
-    featuredPost ? cardHTML(featuredPost, "featured") : `<p class="empty-state">New writing will appear here.</p>`
-  );
-  renderInto(
-    "[data-latest-grid]",
-    latest.length
-      ? latest.map((p, i) => cardHTML(p, i === 0 ? "wide" : "grid")).join("")
-      : `<p class="empty-state" style="grid-column:1/-1">More writing is on its way — check back soon.</p>`
-  );
   window.revealNew && window.revealNew(document);
 }
 
@@ -202,10 +210,10 @@ function creativeEntryHTML(post) {
   return `
     <article class="archive-entry reveal">
       ${image}
-      <h2 class="archive-entry__title"><a href="post.html?slug=${post.slug}">${post.title}</a></h2>
-      <p class="archive-entry__excerpt">${post.excerpt}</p>
-      <div class="archive-entry__top">
-        <span class="badge ${badge.class}">${badge.label}</span>
+      <div class="archive-entry__text">
+        <p class="eyebrow">${badge.label}</p>
+        <h2 class="archive-entry__title"><a href="post.html?slug=${post.slug}">${post.title}</a></h2>
+        <p class="archive-entry__excerpt">${post.excerpt}</p>
         <span class="archive-entry__meta">${formatDate(post.date)} <span class="dot"></span> ${post.readingTime} min read</span>
       </div>
     </article>`;
@@ -273,14 +281,14 @@ function renderPost() {
         <p class="eyebrow">Not found</p>
         <h1>This page has wandered off.</h1>
         <p class="lede mx-auto">We couldn't find that piece. It may have been moved or the link is out of date.</p>
-        <div class="hero__actions" style="justify-content:center">
+        <div style="display:flex;justify-content:center;margin-top:var(--space-3)">
           <a class="btn btn-primary" href="journal.html">Back to the Journal</a>
         </div>
       </div>`;
     return;
   }
 
-  document.title = `${post.title} — My2cents Inked`;
+  document.title = `${post.title} — My2Cents Inked`;
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) metaDesc.setAttribute("content", post.excerpt);
 
@@ -288,25 +296,24 @@ function renderPost() {
   const related = getRelatedPosts(post);
   const { newer, older } = getAdjacentPosts(post, isPoem ? "Poetry" : null);
   const accent = categoryAccentClass(post.category);
-  const breadcrumb = CREATIVE_CATEGORIES.includes(post.category)
-    ? `
+  const section = SECTION_OF_CATEGORY[post.category];
+  const crumbs = ['<a href="index.html">Home</a>'];
+  if (section) crumbs.push(`<a href="${section.href}">${section.label}</a>`);
+  if (!section || categoryHref(post.category) !== section.href) {
+    crumbs.push(`<a href="${categoryHref(post.category)}">${post.category}</a>`);
+  }
+  crumbs.push(`<span aria-current="page">${post.title}</span>`);
+  const breadcrumb = `
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="index.html">Home</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <a href="creative.html">Creative</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <a href="${categoryHref(post.category)}">${post.category}</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <span aria-current="page">${post.title}</span>
-      </nav>`
-    : `
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="index.html">Home</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <a href="${categoryHref(post.category)}">${post.category}</a>
-        <span class="sep" aria-hidden="true">/</span>
-        <span aria-current="page">${post.title}</span>
+        ${crumbs.join('<span class="sep" aria-hidden="true">/</span>')}
       </nav>`;
+
+  // Light up the parent section in the main navigation.
+  if (section) {
+    document.querySelectorAll(".nav-primary a, .mobile-nav a").forEach((a) => {
+      if (a.getAttribute("href") === section.href) a.setAttribute("aria-current", "page");
+    });
+  }
 
   container.innerHTML = `
     <div class="reading-progress" data-reading-progress></div>
@@ -346,7 +353,7 @@ function renderPost() {
         <span class="byline-avatar">${initials(post.author)}</span>
         <div>
           <h4 style="font-size:var(--step-1)">${post.author}</h4>
-          <p>Writing at My2cents Inked on ${post.category.toLowerCase()} and the small, honest details that live around the big ones.</p>
+          <p>Obstetrician and gynaecologist, educator, and writer.</p>
         </div>
       </div>
       <nav class="post-nav" aria-label="More articles">

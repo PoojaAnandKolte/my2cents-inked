@@ -1,4 +1,4 @@
-/* My2cents Inked — Editor's Note canonical content.
+/* My2Cents Inked — Editor's Note canonical content.
    Single source of truth for the full page (editors-note.html) and the
    homepage preview (index.html). Edit the note only here — both pages
    render from this file automatically, so they can never drift apart. */
