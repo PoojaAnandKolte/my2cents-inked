@@ -1300,3 +1300,18 @@ section { padding-block: var(--space-6); }
 
 /* Category accents are gone: one burgundy, one slate. No coloured top bars. */
 .card[class*="accent-"], .category-card[class*="accent-"] { border-top: none; }
+
+/* Books: contributions — cover first, then the chapter and the launch photograph */
+.contribution { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 900px) {
+  .contribution { grid-template-columns: 5fr 7fr; gap: var(--space-5); }
+  .contribution__launch { grid-column: 1 / -1; max-width: 46rem; }
+}
+.contribution img { width: 100%; height: auto; display: block; }
+.contribution__cover img { box-shadow: var(--shadow-md); }
+.contribution figcaption { font: italic 400 0.84rem/1.5 var(--font-text); color: var(--color-muted); margin-top: 0.55rem; }
+.contribution__body h3 { font-size: var(--step-4); margin: 0.5rem 0 0.4rem; }
+.contribution__sub { font-family: var(--font-display); font-style: italic; font-size: var(--step-2); color: var(--color-muted); }
+.contribution__meta { font: 400 0.8rem/1.5 var(--font-body); color: var(--color-muted); margin-top: var(--space-1); }
+.contribution__chapter { font-family: var(--font-text); font-size: var(--step-1); margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--color-border); }
+.contribution__contents { margin-top: var(--space-3); max-width: 34rem; }
