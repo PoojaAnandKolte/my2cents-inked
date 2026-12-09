@@ -1315,3 +1315,6 @@ section { padding-block: var(--space-6); }
 .contribution__meta { font: 400 0.8rem/1.5 var(--font-body); color: var(--color-muted); margin-top: var(--space-1); }
 .contribution__chapter { font-family: var(--font-text); font-size: var(--step-1); margin-top: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--color-border); }
 .contribution__contents { margin-top: var(--space-3); max-width: 34rem; }
+
+.contribution + .contribution { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+@media (min-width: 900px) { .contribution--nocover { grid-template-columns: 4fr 8fr; } .contribution--nocover .contribution__launch { grid-column: auto; max-width: none; } }
