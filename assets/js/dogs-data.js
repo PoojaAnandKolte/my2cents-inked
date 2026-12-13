@@ -243,4 +243,18 @@ window.DOGS = [
     lat: 11.95422, lng: 79.74204, // lake-level position (Oussudu WLS, OSM way 681857177) — to confirm
     date: "",
   },
+  {
+    // Extra photograph. No caption supplied yet.
+    id: "dog-13",
+    title: "The Colourful Corner",
+    name: "",
+    photo: "assets/img/dogs/dog-13.jpg",
+    thumb: "assets/img/dogs/dog-13-thumb.jpg",
+    photoAlt: "A reddish-brown dog sleeps curled up on a red-and-yellow tiled pavement, in front of a bright yellow wall with a turquoise window frame.",
+    caption: "",
+    neighbourhood: "",
+    locationNote: "Near Sita Cultural Centre",
+    lat: 11.92995, lng: 79.82983, // South Indian Traditional Arts (SITA) Cultural Centre (OSM node 7050969848)
+    date: "",
+  },
 ];
